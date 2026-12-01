@@ -24,7 +24,7 @@ async function resolvePython(sciRoot: string) {
         if (cand && await stat(cand).then(() => true, () => false))
             return cand;
     }
-    const ok = await promisify(execFile)('python3', ['-c', 'import numpy'], { timeout: 10000 }).then(() => true, () => false);
+    const ok = await promisify(execFile)('python3', ['-I', '-c', 'import numpy'], { timeout: 10000 }).then(() => true, () => false);
     if (ok)
         return 'python3';
     const venvPy = join(packageRoot, '.runtime/pyvenv/bin/python');
