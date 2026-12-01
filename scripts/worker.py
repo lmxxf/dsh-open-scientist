@@ -5,6 +5,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 prompt=sys.argv[-1]
 editable='Role: Coding Agent.' in prompt or 'Role: Engineering refiner.' in prompt
+local_dsh=ROOT/'.runtime/node_modules/.bin/dsh'
 dsh_bin=os.environ.get('OST_DSH_BIN') or (str(local_dsh) if local_dsh.exists() else (shutil.which('dsh') or 'dsh'))
 worker_profile=os.environ.get('OST_WORKER_PROFILE','ost-worker')
 dsh_home=os.environ.get('OST_WORKER_HOME')
