@@ -1,0 +1,10 @@
+- id: agent-default-model
+  config:
+    provider: deepseek-official
+    model: deepseek-flash
+- id: llm-deepseek
+  config:
+    reasoningEffort: low
+- id: session-log-deepseek
+  config:
+    enabled: false

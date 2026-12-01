@@ -1,0 +1,13 @@
+✔ built-in catalog contains toy and seven benchmarks (3.813123ms)
+✔ inspect rejects parent-directory escape (1.534584ms)
+✔ pending output never fabricates audits or PDF (2.492733ms)
+✔ pre-write validation preserves interfaces and rejects external access (192.583455ms)
+✔ worker exposes only three bounded tools and refuses read-only edits (3.824851ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 250.77914

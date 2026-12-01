@@ -1,0 +1,97 @@
+{
+  "name": "dsh-open-scientist",
+  "version": "0.1.0",
+  "private": false,
+  "description": "DeepSeek Harness Open-ScientistTwo full-stack research plugin",
+  "type": "module",
+  "main": "./lib/index.js",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./src/client.tsx",
+      "default": "./lib/client.js"
+    },
+    "./package.json": "./package.json",
+    "./worker": {
+      "default": "./lib/worker.js"
+    }
+  },
+  "files": [
+    "lib",
+    "src",
+    "templates",
+    "scripts",
+    "cordis.patch.yml",
+    "README.md",
+    "DEV_REPORT.md",
+    "docs",
+    "tests"
+  ],
+  "packageManager": "pnpm@11.28.5",
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1",
+    "dsh": "0.2.3-alpha.3"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-tool",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ],
+      "external": []
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "test:web": "node tests/web.mjs",
+    "start": "bash start.sh",
+    "pack:check": "npm pack --dry-run",
+    "setup:profiles": "node scripts/setup-profiles.mjs",
+    "test:web-session": "node tests/web-session.mjs"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "4.2.0-alpha.2",
+    "@deepseek-ai/dsh-host-webserver": "0.2.3-alpha.3",
+    "@deepseek-ai/dsh-system-prompt": "0.2.3-alpha.3",
+    "@deepseek-ai/dsh-tools": "0.2.3-alpha.3",
+    "@deepseek-ai/schemastery": "3.20.0-alpha.2"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.2.0-alpha.2",
+    "@deepseek-ai/dsh-client-ui-layout": "0.2.3-alpha.3",
+    "@deepseek-ai/dsh-client-ui-renderer": "0.2.3-alpha.3",
+    "@deepseek-ai/dsh-client-ui-slots": "0.2.3-alpha.3",
+    "@deepseek-ai/dsh-client-ui-tool": "0.2.3-alpha.3",
+    "@deepseek-ai/dsh-host-webserver": "0.2.3-alpha.3",
+    "@deepseek-ai/dsh-llm": "0.2.3-alpha.3",
+    "@deepseek-ai/dsh-session-projection": "0.2.3-alpha.3",
+    "@deepseek-ai/dsh-system-prompt": "0.2.3-alpha.3",
+    "@deepseek-ai/dsh-tool-registry-native": "0.2.3-alpha.3",
+    "@deepseek-ai/dsh-tool-testkit": "0.2.3-alpha.3",
+    "@deepseek-ai/dsh-tools": "0.2.3-alpha.3",
+    "@deepseek-ai/schemastery": "3.20.0-alpha.2",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "esbuild": "^0.27.0",
+    "playwright-core": "^1.58.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^6.0.3"
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh-brand": "0.2.3-alpha.3"
+  },
+  "license": "MIT"
+}

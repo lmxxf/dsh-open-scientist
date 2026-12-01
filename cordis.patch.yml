@@ -1,0 +1,8 @@
+- insert:
+    - id: open-scientist
+      name: dsh-open-scientist
+      config:
+        openScientistRoot: /home/lmxxf/work/ai-theorys-study/wechat/assets/383/open-scientisttwo
+        workerProfile: ost-worker
+        model: deepseek-flash
+        outputRoot: /home/lmxxf/work/dsh-open-scientist/outputs

@@ -1,0 +1,49 @@
+npm notice
+npm notice 📦  dsh-open-scientist@0.1.0
+npm notice Tarball Contents
+npm notice 7.9kB DEV_REPORT.md
+npm notice 1.1kB LICENSE
+npm notice 7.1kB README.md
+npm notice 305B cordis.patch.yml
+npm notice 231.0kB docs/manuscript.pdf
+npm notice 192.3kB docs/web-ui-card.png
+npm notice 308.8kB docs/web-ui-full.png
+npm notice 408.5kB docs/web-ui-session.png
+npm notice 12.5kB lib/client.js
+npm notice 10.1kB lib/index.js
+npm notice 18.5kB lib/index.js.map
+npm notice 3.5kB lib/worker.js
+npm notice 5.9kB lib/worker.js.map
+npm notice 2.8kB package.json
+npm notice 403B scripts/balance.py
+npm notice 720B scripts/build.mjs
+npm notice 934B scripts/check_model.py
+npm notice 2.2kB scripts/final_controls.py
+npm notice 271B scripts/inspect.mjs
+npm notice 1.4kB scripts/launch.py
+npm notice 7.6kB scripts/report.py
+npm notice 831B scripts/run.sh
+npm notice 969B scripts/setup-profiles.mjs
+npm notice 1.6kB scripts/validate_source.py
+npm notice 3.2kB scripts/worker.py
+npm notice 6.4kB src/client.tsx
+npm notice 10.9kB src/index.ts
+npm notice 3.5kB src/worker.ts
+npm notice 4.1kB templates/AGENTS.deepseek.md
+npm notice 835B templates/ost-headless.yml
+npm notice 204B templates/ost-web.yml
+npm notice 971B templates/ost-worker.yml
+npm notice 3.0kB tests/core.test.mjs
+npm notice 4.0kB tests/web-session.mjs
+npm notice 2.8kB tests/web.mjs
+npm notice Tarball Details
+npm notice name: dsh-open-scientist
+npm notice version: 0.1.0
+npm notice filename: dsh-open-scientist-0.1.0.tgz
+npm notice package size: 1.1 MB
+npm notice unpacked size: 1.3 MB
+npm notice shasum: 683b221cac148184489a2acb2169971f1ed35ba1
+npm notice integrity: sha512-1n9iNxmt41HM4[...]PZZqwvHZJCnug==
+npm notice total files: 35
+npm notice
+dsh-open-scientist-0.1.0.tgz

@@ -1,0 +1,17 @@
+{
+  "run": "2026-12-01T04-53-44-115Z-71f4ea",
+  "baseline": 1.9906905715367516,
+  "best": 0.04061519996620143,
+  "test": 0.03876048129081471,
+  "reduction_percent": 97.95974318927688,
+  "seconds": 1831.5867122150084,
+  "host_seconds": 1831.736,
+  "roles": 34,
+  "balance_before": "19.27",
+  "balance_after": "17.61",
+  "cost_cny": "1.66",
+  "pdf": "/home/lmxxf/work/dsh-open-scientist/outputs/2026-12-01T04-53-44-115Z-71f4ea/research/manuscript.pdf",
+  "pdf_bytes": 230975,
+  "sections": 6,
+  "audits_passed": true
+}

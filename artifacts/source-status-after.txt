@@ -1,0 +1,2 @@
+?? wechat/assets/297-fast-vit/
+?? wechat/assets/297-preupscale-auto/
