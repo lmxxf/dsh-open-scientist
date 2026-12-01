@@ -1,0 +1,58 @@
+{
+  "pdf": "/home/lmxxf/work/dsh-open-scientist/docs/manuscript.pdf",
+  "seconds": 55.65,
+  "numerical_score": 2.9,
+  "raw_score": 2.875,
+  "fine_weighted_score": 4.44,
+  "positive_count": 2,
+  "neutral_count": 1,
+  "negative_count": 4,
+  "triple_scores": {
+    "Claims_Support": -1,
+    "Experimental_Soundness": -1,
+    "Writing_Clarity": 1,
+    "Prior_Work_Context": -1,
+    "Question_Importance": 1,
+    "Originality": -1,
+    "Value_to_Community": 0
+  },
+  "triple_reasons": {
+    "Claims_Support": "Central unconditional descent and strict-decrease claims have invalid proofs; full column rank is also insufficient for the stated truncated-SVD equivalence to OLS.",
+    "Experimental_Soundness": "The decisive concentration ablation changes another numerical configuration simultaneously without establishing invariance. Confidence intervals, strong robust baselines, and sensitivity experiments are also missing.",
+    "Writing_Clarity": "The paper is well organized, with explicit equations, pseudocode, numerical results, and unusually candid limitations. Minor extraction artifacts do not impede understanding.",
+    "Prior_Work_Context": "Only one paper is cited, omitting foundational references for the estimator and concentration algorithm. The supplied retrieval is empty and cannot fill this gap.",
+    "Question_Importance": "Learning reliable predictors under corrupted responses is a broadly relevant problem in robust machine learning, despite the narrow experimental realization.",
+    "Originality": "The authors explicitly implement a classical estimator, and the stated properties largely restate standard least-squares and concentration-step arguments rather than introduce a new mechanism.",
+    "Value_to_Community": "The transparent implementation account and consistent synthetic result have focused educational and reproducibility value, but broad practical utility is not demonstrated."
+  },
+  "fine_scores_10": {
+    "Claims_Support": 3.0,
+    "Experimental_Soundness": 3.5,
+    "Writing_Clarity": 8.0,
+    "Prior_Work_Context": 2.0,
+    "Question_Importance": 7.0,
+    "Originality": 2.0,
+    "Value_to_Community": 4.0
+  },
+  "sections": {
+    "summary": "The paper documents a classical least-trimmed-squares regression implementation using one elemental initialization, concentration steps, and truncated SVD solves. On one four-feature synthetic benchmark, it reports substantially lower prediction error than ordinary least squares. The implementation description is explicit and its empirical limitations are candid, but the theoretical guarantees contain errors, component attribution is confounded, and neither algorithmic novelty nor comparative robust-regression performance is established.",
+    "strengths": "The manuscript clearly defines the retained sample count, initialization, numerical rank threshold, stopping rule, and inactive configuration switches. Five data seeds show a consistent improvement over ordinary least squares on the tested contamination setting. The authors explicitly acknowledge the classical estimator, narrow benchmark, absence of robust baselines, fixed internal initialization, and lack of measured runtime.",
+    "weaknesses": "The claimed descent guarantee does not generally hold for truncated subset solves, and the strict-descent argument is false. The concentration ablation changes standardization simultaneously. Evaluation covers one synthetic setting, supplies no confidence intervals or sensitivity sweeps, and compares only with ordinary least squares. The bibliography contains only one reference and omits the foundational least-trimmed-squares and concentration-step literature. The contribution is explicitly an implementation of an existing method.",
+    "detailed_comments": "The main mathematical issue is the assertion that every subset update minimizes its unrestricted residual sum of squares. Truncated SVD only minimizes over the retained right-singular subspace when positive singular values are discarded. The preceding coefficient need not belong to that subspace, so the inequality required for monotone descent is not justified. The paper acknowledges this restricted minimum-norm interpretation later but does not reconcile it with the unconditional theorem. Even with exact least-squares solves, changing the retained subset need not strictly decrease the objective: tied residuals or distinct subsets sharing a fitted coefficient permit equality. Uniqueness of a minimum-norm solution within each subset does not establish strict improvement between subsets. Termination under the explicit iteration cap remains valid. Likewise, full column rank alone does not guarantee equivalence to ordinary least squares under a positive truncation threshold; every singular direction must survive the cutoff. Empirically, the reported seed-level errors support a substantial advantage over ordinary least squares on this particular benchmark. They do not establish an advantage over existing robust estimators. The no-concentration comparison also enables standardization; affine invariance may make this harmless in exact full-rank arithmetic, but truncated SVD can break that invariance, and the manuscript does not demonstrate equivalence for these runs. Five data seeds are useful, but confidence intervals, internal-start variation, contamination-rate mismatch, dimensional scaling, and strong robust baselines remain absent. The test protocol should clarify how evaluation once on the test split relates to five reported test-seed results. The supplied literature retrieval contains no results, so it provides no additional evidence about modern alternatives; independently, the manuscript's single Huber reference is insufficient to situate the classical algorithm it implements.",
+    "questions": "Can the authors restrict the descent and OLS-equivalence statements to conditions under which no positive singular directions are discarded, and remove the incorrect strict-descent assertion? Can they rerun the concentration ablation with identical standardization and report paired uncertainty across seeds? How were validation configurations selected, and how were the five test datasets generated and kept separate from selection? How does the method compare with established LTS implementations and tuned robust regression baselines? What happens across internal initialization seeds, dimensions, contamination mechanisms, and misspecified trimming fractions?",
+    "assessment": "I recommend rejection in its current form. The controlled numerical result is credible as a focused implementation study, but the paper does not establish a new research contribution, its central theoretical guarantees require correction, and its experimental comparisons and attribution fall short of a top-tier ICLR submission."
+  },
+  "calibration": {
+    "intercept": 3.95,
+    "weights": {
+      "Claims_Support": 0.725,
+      "Experimental_Soundness": 0.825,
+      "Writing_Clarity": 0.55,
+      "Prior_Work_Context": 1.0,
+      "Question_Importance": 1.275,
+      "Originality": 0.35,
+      "Value_to_Community": 0.275
+    },
+    "note": "Exact 7D linear regression fitted across all 10 official paperreview.ai ICLR reports (0.0 rounding error at 1 decimal place)"
+  }
+}
