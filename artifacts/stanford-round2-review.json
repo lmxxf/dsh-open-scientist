@@ -1,0 +1,58 @@
+{
+  "pdf": "/home/lmxxf/work/dsh-open-scientist/outputs/2026-12-01T08-44-12-768Z-0b99e9/research/manuscript.pdf",
+  "seconds": 98.64,
+  "numerical_score": 4.0,
+  "raw_score": 4.05,
+  "fine_weighted_score": 5.18,
+  "positive_count": 2,
+  "neutral_count": 3,
+  "negative_count": 2,
+  "triple_scores": {
+    "Claims_Support": -1,
+    "Experimental_Soundness": 0,
+    "Writing_Clarity": 1,
+    "Prior_Work_Context": -1,
+    "Question_Importance": 1,
+    "Originality": 0,
+    "Value_to_Community": 0
+  },
+  "triple_reasons": {
+    "Claims_Support": "The empirical mean errors are supported, but the claimed invariance of the implemented guarded algorithm has an invalid proof, and the concluding Tukey stationarity statement omits fallback and finite-termination qualifications.",
+    "Experimental_Soundness": "Separate validation/test evaluation, multiple seeds, and useful matched contrasts support a limited synthetic study. Missing robust baselines, confidence intervals, generator details, sensitivity checks, and initialization attribution prevent a positive score; there is no demonstrated leakage or fundamentally invalid evaluation.",
+    "Writing_Clarity": "The paper is organized, readable, and explicit about its algorithm and limitations. Minor extraction artifacts do not materially impede understanding.",
+    "Prior_Work_Context": "Despite several inline references, the paper omits foundational LTS and MM-estimation work most directly related to its construction, and does not differentiate against the supplied sparse/scalable LTS variants.",
+    "Question_Importance": "Learning reliably from corrupted responses is a broadly relevant problem in robust machine learning, although the experiments address only a small special case.",
+    "Originality": "This is a cohesive specialization of established trimming, robust scale estimation, and redescending IRLS; the stated properties do not introduce a new structural result.",
+    "Value_to_Community": "The transparent implementation study has focused educational value, but absent realistic benchmarks and comparisons with established robust estimators limit broader practical impact."
+  },
+  "fine_scores_10": {
+    "Claims_Support": 4.0,
+    "Experimental_Soundness": 4.5,
+    "Writing_Clarity": 8.0,
+    "Prior_Work_Context": 3.5,
+    "Question_Importance": 7.0,
+    "Originality": 3.5,
+    "Value_to_Community": 4.5
+  },
+  "sections": {
+    "summary": "The paper combines multi-start least-trimmed-squares initialization with Tukey biweight IRLS for response-contaminated linear regression. Five synthetic seeds show a large validation improvement over OLS. The contribution is a focused implementation study of classical techniques, with limited experimental scope and theoretical statements that require correction.",
+    "strengths": "The active estimator and its hyperparameters are clearly described. The paper explicitly acknowledges nonconvexity, incomplete ablations, missing leverage robustness, and the narrow synthetic setting. Per-seed errors are provided, and the reported mean validation and test errors are reproducible from those numbers. The comparison demonstrates that robust fitting can substantially outperform OLS on this contamination setting.",
+    "weaknesses": "The unconditional reparameterization claim does not hold for the complete guarded algorithm. The experiments omit strong classical robust baselines, the data-generation specification, sample sizes, sensitivity studies, and confidence intervals. They do not isolate the benefit of LTS initialization over ordinary Tukey IRLS. The reported sample standard deviations are incorrect. Foundational LTS and MM-estimation literature is missing.",
+    "detailed_comments": "Theory: The fitted-value equivariance argument is valid for exact, unregularized least-squares updates with appropriate uniqueness assumptions. It does not establish equivariance of the implemented procedure: coordinate-dependent stopping, condition-number-triggered isotropic jitter, and pseudoinverse choices can change under an invertible feature transformation. The jitter explicitly introduces a penalty despite the description of the selected estimator as unpenalized. The Tukey estimating equation holds conditionally at an exact Tukey fixed point without jitter; a Huber fallback instead gives a Huber equation, and the final frozen-weight solve need not be self-consistent at its returned coefficient. The finite-output guarantee is insufficiently specified because the prediction fallback is unnamed and finite inputs can overflow intermediate calculations. Experiments: The clean held-out test evaluation and five seeds are useful, but sample counts, covariate distributions, true coefficients, noise distribution, contamination magnitudes, and shift construction are absent. The robust-off comparison changes additional settings, although the intercept-enabled robust row provides a useful matched comparison under the paper's ideal invariance argument. More decisively, there is no LTS-only or Tukey-from-OLS comparison to establish the proposed initialization interaction. The single-start and 20-start intercept-enabled rows agree, providing no positive evidence for multi-start initialization here. Statistical reporting: Recalculation from the listed errors gives sample SDs of approximately 0.003554 for validation and 0.005116 for test; the reported values approximately use the population divisor. The validation maximum is 0.043320, not 0.043082. Approximate t-based 95% intervals across five independent seeds would be 0.040648 \u00b1 0.004413 and 0.038942 \u00b1 0.006353; these do not account for validation-based configuration selection. Prior work: The supplied literature includes sparse LTS and a recent trimmed-regularized optimization method, neither discussed. More fundamentally, classical high-breakdown initialization followed by redescending refinement needs explicit comparison with MM-estimation and established LTS algorithms. The supplied Bayesian and kernel-reweighting abstracts support relevant comparisons, but do not establish novelty of this combination.",
+    "questions": "1. Can the authors state equivariance and stationarity results with explicit assumptions excluding coordinate-dependent guards, fallback activation, and finite-iteration termination? 2. What are the complete generator, sample sizes, contamination mechanism, and validation-selection budget? 3. How do Huber regression, LTS alone, established MM regression, and Tukey IRLS initialized by OLS perform under matched preprocessing? 4. Does LTS initialization help across contamination fractions, dimensions, shifts, and random-start seeds? 5. How frequently do jitter, Huber fallback, iteration limits, and prediction fallback activate? 6. Can the authors correct the dispersion statistics and provide paired uncertainty estimates for baseline and ablation differences?",
+    "assessment": "I lean toward rejection at ICLR. The synthetic improvement is credible and the limitations are unusually explicit, but the method offers limited novelty, the theoretical guarantees overstate what the implemented algorithm ensures, and the evaluation does not establish an advantage over existing robust regression methods."
+  },
+  "calibration": {
+    "intercept": 3.95,
+    "weights": {
+      "Claims_Support": 0.725,
+      "Experimental_Soundness": 0.825,
+      "Writing_Clarity": 0.55,
+      "Prior_Work_Context": 1.0,
+      "Question_Importance": 1.275,
+      "Originality": 0.35,
+      "Value_to_Community": 0.275
+    },
+    "note": "Exact 7D linear regression fitted across all 10 official paperreview.ai ICLR reports (0.0 rounding error at 1 decimal place)"
+  }
+}

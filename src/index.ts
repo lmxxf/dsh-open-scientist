@@ -118,13 +118,17 @@ export function apply(ctx: Context, config: Config) {
     tool('ost_list_tasks', 'List the built-in research tasks and immutable baseline descriptions.', {}, async () => ({ tasks: await tasks(sciRoot) }));
     tool('ost_list_runs', 'List recorded experiment run directories and their completion status.', {}, async () => ({ runs: await listRuns(outRoot) }));
     tool('ost_inspect_run', 'Read actual experiment artifacts, audit results, ablations and PDF information. Leave run empty to inspect the latest completed run.', { run: { type: 'string' } }, async (a: any) => inspectRun(outRoot, a?.run));
-    tool('ost_run_experiment', 'Run all six Open-ScientistTwo stages using only DeepSeek dsh workers. Set background for jobs; inspect run to collect progress.', { task: { type: 'string', required: true }, prompt: { type: 'string' }, fastDemo: { type: 'boolean' }, background: { type: 'boolean' } }, async (a: any, execution: any) => {
-        if (!(await tasks(sciRoot)).some(t => t.id === a.task))
-            throw Error('Unknown built-in task');
+    tool('ost_run_experiment', 'Run all six Open-ScientistTwo stages using DeepSeek dsh workers. Accepts a built-in task id (e.g. examples/toy_ridge_ood, benchmarks/dmsqd_cma) OR an absolute/relative path to your own task directory containing model.py, eval.py, baseline_paper.md, and task_spec.json.', { task: { type: 'string', required: true }, prompt: { type: 'string' }, fastDemo: { type: 'boolean' }, background: { type: 'boolean' } }, async (a: any, execution: any) => {
+        const builtin = (await tasks(sciRoot)).some(t => t.id === a.task);
+        const taskDir = builtin ? join(sciRoot, a.task) : resolve(a.task);
+        for (const reqFile of ['model.py', 'eval.py', 'baseline_paper.md', 'task_spec.json']) {
+            if (!await stat(join(taskDir, reqFile)).then(s => s.isFile(), () => false))
+                throw Error(`Invalid task "${a.task}": missing required file ${reqFile} in ${taskDir}`);
+        }
         const run = new Date().toISOString().replace(/[:.]/g, '-') + '-' + randomUUID().slice(0, 6), out = join(outRoot, run);
         await mkdir(out, { recursive: true });
         const py = await resolvePython(sciRoot);
-        const args = ['-B', join(packageRoot, 'scripts/launch.py'), '--source', join(sciRoot, a.task), '--output', join(out, 'research'), '--backend', 'custom', '--model', config.model, '--role-timeout', '480'];
+        const args = ['-B', join(packageRoot, 'scripts/launch.py'), '--source', taskDir, '--output', join(out, 'research'), '--backend', 'custom', '--model', config.model, '--role-timeout', '480'];
         if (a.fastDemo)
             args.push('--fast-demo');
         if (a.prompt)
@@ -140,7 +144,7 @@ export function apply(ctx: Context, config: Config) {
                 await new Promise<void>((yes, no) => { child = spawn(py, args, { cwd: sciRoot, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', OPENBLAS_NUM_THREADS: '1', OMP_NUM_THREADS: '1', OST_SOURCE_ROOT: sciRoot, OST_PYTHON: py, OST_AUDIT_ROOT: join(out, 'worker-audit'), OST_WORKER_PROFILE: config.workerProfile, OST_MODEL: config.model } }); const cancel = () => child.kill('SIGTERM'); controller.signal.addEventListener('abort', cancel, { once: true }); if (controller.signal.aborted)
                     cancel(); child.stdout.pipe(log, { end: false }); child.stderr.pipe(log, { end: false }); child.on('error', no); child.on('close', (code: number) => { controller.signal.removeEventListener('abort', cancel); code === 0 ? yes() : no(Error('Scientific pipeline exited ' + code + '; inspect engine.log')); }); });
                 if (a.task === 'examples/toy_ridge_ood')
-                    await promisify(execFile)(py, ['-B', join(packageRoot, 'scripts/final_controls.py'), join(sciRoot, a.task), out], { timeout: 120000, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', OPENBLAS_NUM_THREADS: '1' } });
+                    await promisify(execFile)(py, ['-B', join(packageRoot, 'scripts/final_controls.py'), taskDir, out], { timeout: 120000, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', OPENBLAS_NUM_THREADS: '1' } });
                 await writeFile(join(out, 'lifecycle.json'), JSON.stringify({ status: 'completed', seconds: (Date.now() - started) / 1000, model: config.model }));
                 return await inspectRun(outRoot, run);
             }

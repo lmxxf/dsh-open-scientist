@@ -7,7 +7,18 @@ export function ResearchCard({ data: d }: {
 function ToolView(p: any) { if (p.phase !== 'result')
     return <p>Open-ScientistTwo · {p.phase}</p>; return p.block.meta?.kind === 'open-scientist-dashboard' ? <ResearchCard data={p.block.meta}/> : <pre>{JSON.stringify(p.block.content)}</pre>; }
 function Panel() {
-    const [open, setOpen] = useState(false), [run, setRun] = useState(''), [runs, setRuns] = useState<any[]>([]), [data, setData] = useState<any>(null), [error, setError] = useState('');
+    const [open, setOpen] = useState(false), [run, setRun] = useState(''), [runs, setRuns] = useState<any[]>([]), [taskList, setTaskList] = useState<any[]>([]), [newTask, setNewTask] = useState('examples/toy_ridge_ood'), [newPrompt, setNewPrompt] = useState(''), [fastDemo, setFastDemo] = useState(true), [launching, setLaunching] = useState(false), [data, setData] = useState<any>(null), [error, setError] = useState('');
+    async function refreshRuns(preferred?: string) {
+        const r = await fetch('/api/ost/tool', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tool: 'ost_list_runs', args: {} }) });
+        const v = await r.json();
+        const list = v?.meta?.runs ?? [];
+        setRuns(list);
+        const def = preferred || run || (list.find((x: any) => x.status === 'completed') ?? list[0])?.id || '';
+        if (def) {
+            setRun(def);
+            await inspect(def);
+        }
+    }
     async function inspect(targetRun?: string) {
         try {
             setError('');
@@ -24,27 +35,38 @@ function Panel() {
             setError(String(e));
         }
     }
+    async function startExperiment() {
+        try {
+            setError('');
+            setLaunching(true);
+            const r = await fetch('/api/ost/tool', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tool: 'ost_run_experiment', args: { task: newTask, prompt: newPrompt || undefined, fastDemo, background: true } }) });
+            const v = await r.json();
+            if (!r.ok || v.isError)
+                throw Error(JSON.stringify(v));
+            if (v?.meta?.run)
+                await refreshRuns(v.meta.run);
+        }
+        catch (e) {
+            setError(String(e));
+        }
+        finally {
+            setLaunching(false);
+        }
+    }
     useEffect(() => {
         if (!open)
             return;
         (async () => {
             try {
-                const r = await fetch('/api/ost/tool', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tool: 'ost_list_runs', args: {} }) });
-                const v = await r.json();
-                const list = v?.meta?.runs ?? [];
-                setRuns(list);
-                const def = run || (list.find((x: any) => x.status === 'completed') ?? list[0])?.id || '';
-                if (def) {
-                    setRun(def);
-                    await inspect(def);
-                }
+                fetch('/api/ost/tool', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tool: 'ost_list_tasks', args: {} }) }).then(r => r.json()).then(v => setTaskList(v?.meta?.tasks ?? [])).catch(() => {});
+                await refreshRuns();
             }
             catch (e) {
                 setError(String(e));
             }
         })();
     }, [open]);
-    return <div className="ost-panel"><button onClick={() => setOpen(!open)}>Open Scientist · Research dashboard</button>{open && <div className="ost-dialog"><div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}><label>Experiment directory<input aria-label="Experiment directory" value={run} placeholder="Latest completed run" onChange={e => setRun(e.target.value)}/></label>{runs.length > 0 && <select aria-label="Select recorded run" value={run} onChange={e => { setRun(e.target.value); inspect(e.target.value); }} style={{ padding: '9px 10px', borderRadius: 6, border: '1px solid #b8cccd' }}>{runs.map((x: any) => <option key={x.id} value={x.id}>{x.id} ({x.status})</option>)}</select>}<button onClick={() => inspect()}>Inspect experiment</button></div>{error && <p role="alert">{error}</p>}{data && <ResearchCard data={data}/>}</div>}</div>;
+    return <div className="ost-panel"><button onClick={() => setOpen(!open)}>Open Scientist · Research dashboard</button>{open && <div className="ost-dialog"><details style={{ marginBottom: 14, background: '#e3eeee', padding: '10px 14px', borderRadius: 10 }}><summary style={{ cursor: 'pointer', fontWeight: 600 }}>+ Start New 6-Stage Research</summary><div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', marginTop: 10 }}><input aria-label="Task ID or path" value={newTask} onChange={e => setNewTask(e.target.value)} placeholder="Built-in task ID or /path/to/my_task" list="ost-builtin-tasks" style={{ width: 290, margin: 0 }}/><datalist id="ost-builtin-tasks">{taskList.map((t: any) => <option key={t.id} value={t.id}/>)}</datalist><input aria-label="Research prompt" value={newPrompt} onChange={e => setNewPrompt(e.target.value)} placeholder="Optional research direction / hypothesis prompt" style={{ width: 340, margin: 0 }}/><label style={{ fontSize: 13 }}><input type="checkbox" checked={fastDemo} onChange={e => setFastDemo(e.target.checked)} style={{ width: 'auto', margin: '0 6px 0 0' }}/>Fast mode</label><button disabled={launching} onClick={startExperiment}>{launching ? 'Launching...' : 'Launch in background'}</button></div></details><div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}><label>Experiment directory<input aria-label="Experiment directory" value={run} placeholder="Latest completed run" onChange={e => setRun(e.target.value)}/></label>{runs.length > 0 && <select aria-label="Select recorded run" value={run} onChange={e => { setRun(e.target.value); inspect(e.target.value); }} style={{ padding: '9px 10px', borderRadius: 6, border: '1px solid #b8cccd' }}>{runs.map((x: any) => <option key={x.id} value={x.id}>{x.id} ({x.status})</option>)}</select>}<button onClick={() => inspect()}>Refresh / Inspect</button></div>{error && <p role="alert">{error}</p>}{data && <ResearchCard data={data}/>}</div>}</div>;
 }
 export function apply(ctx: any) { ctx.slots.inject('tool.call.toolview', function* () { for (const key of ['ost_run_experiment', 'ost_inspect_run'])
     yield ctx.slots.register({ name: 'tool.call.toolview', key }, ToolView); }); ctx.slots.inject('shell.overlay', () => ctx.slots.register({ name: 'shell.overlay', id: 'ost-dashboard' }, Panel)); const style = document.createElement('style'); style.textContent = `.ost-panel{position:fixed;right:20px;bottom:20px;z-index:1000;font:14px system-ui}.ost-panel button{background:#133e44;color:#fff;border:0;border-radius:8px;padding:12px;cursor:pointer}.ost-dialog{position:absolute;bottom:52px;right:0;width:min(1060px,94vw);max-height:90vh;overflow:auto;background:#eff4f4;border:1px solid #c8d8d9;border-radius:16px;padding:20px;color:#142f34;box-shadow:0 15px 70px #0004}.ost-dialog input{margin:0 12px;padding:9px;width:450px}.ost-card{background:#fcfefd;color:#18373c;border:1px solid #ccdddd;border-radius:14px;padding:28px;font:14px/1.5 system-ui;margin-top:16px}.ost-card header{display:flex;justify-content:space-between;align-items:center}.ost-card h1{font-size:32px;margin:4px 0 20px}.ost-card small{letter-spacing:1.4px;font-size:10px;color:#557b80}.ost-card header>b{background:#d9f5df;padding:6px 14px;border-radius:20px}.ost-stages{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}.ost-stages div{background:#e8f3f0;padding:10px;border-radius:8px}.ost-stages span{display:block;font-size:11px;margin-top:8px}.ost-stages b{color:#13745b}.ost-metrics{display:flex;justify-content:space-between;align-items:center;background:#133e44;color:white;margin:22px 0;padding:22px;border-radius:10px}.ost-metrics small{display:block;color:#abd4d4}.ost-metrics strong{font-size:30px}.ost-card table{width:100%;border-collapse:collapse}.ost-card th{text-align:left;color:#577b80;font-size:11px;text-transform:uppercase}.ost-card td,.ost-card th{padding:9px;border-bottom:1px solid #dbe6e5}.ost-card code{font-size:11px;overflow-wrap:anywhere}.ost-audits{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.ost-audits div{border:1px solid #b9dbcb;background:#edf9f1;border-radius:8px;padding:12px;overflow-wrap:anywhere}.ost-audits span{display:block;font-size:11px}.ost-card details{margin:16px 0}.ost-card pre{white-space:pre-wrap;max-height:200px;overflow:auto}.ost-card footer{border-top:1px solid #dbe6e5;color:#557b80}.ost-card h3{font-size:14px}`; document.head.append(style); ctx.on('dispose', () => style.remove()); }

@@ -1,0 +1,12 @@
+{
+  "is_available": true,
+  "balance_infos": [
+    {
+      "currency": "CNY",
+      "total_balance": "15.26",
+      "granted_balance": "0.00",
+      "topped_up_balance": "15.26"
+    }
+  ],
+  "observed_at": "2026-12-01T09:06:18.569546+00:00"
+}
