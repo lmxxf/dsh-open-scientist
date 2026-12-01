@@ -1,0 +1,19 @@
+{
+  "title": "Temporal sparse autoencoders for sequential representations",
+  "primary_metric": "mse",
+  "higher_is_better": false,
+  "arxiv_query": "id:2511.05541",
+  "seed_dois": [
+    "10.48550/arXiv.2511.05541",
+    "10.48550/arXiv.2408.05147",
+    "10.48550/arXiv.2407.14435",
+    "10.48550/arXiv.2406.04093",
+    "10.48550/arXiv.2404.16014",
+    "10.48550/arXiv.2309.08600"
+  ],
+  "coding_guidance": "Edit only model.py; preserve run_tsae(bundle, config) taking bundle {'d_in': int, 'm_dict': int, 'D_init': (d_in, m_dict), 'train_sequences': list of (T, d_in) arrays, 'eval_sequences': list of (T, d_in) arrays} and returning {'D_est': (d_in, m_dict), 'reconstructions': list of (T, d_in) arrays, 'latents': list of (T, m_dict) nonnegative arrays}. Never modify eval.py or data.py.",
+  "eval_timeout": 120,
+  "metric_atol": 1e-9,
+  "metric_rtol": 1e-6,
+  "metric_description": "Primary metric mse = 0.45 * normalized_clean_mse + 0.35 * (1.0 - f1) + 0.20 * (1.0 - probe_accuracy) evaluated on held-out sequential representations."
+}

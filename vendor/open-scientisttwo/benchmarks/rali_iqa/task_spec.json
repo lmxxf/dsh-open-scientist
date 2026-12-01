@@ -1,0 +1,20 @@
+{
+  "title": "Cross-domain zero-shot image quality assessment",
+  "primary_metric": "mse",
+  "higher_is_better": false,
+  "arxiv_query": "id:2510.11369",
+  "seed_dois": [
+    "10.48550/arXiv.2510.11369",
+    "10.48550/arXiv.2507.12687",
+    "10.48550/arXiv.2505.14460",
+    "10.48550/arXiv.2411.09007",
+    "10.48550/arXiv.2406.19247",
+    "10.48550/arXiv.2312.06995",
+    "10.48550/arXiv.2207.12396"
+  ],
+  "coding_guidance": "Edit only model.py; preserve run_rali_iqa(bundle, config) taking bundle {'d_v': int, 'd_text': int, 'text_anchors': (K, d_text), 'anchor_scores': (K,), 'train': {'cls_tokens': (N_tr, d_v), 'patch_tokens': (N_tr, P, d_v), 'mos': (N_tr,)}, 'eval_datasets': {name: {'cls_tokens': (N, d_v), 'patch_tokens': (N, P, d_v)}}} and returning {name: {'quality_scores': (N,)}} for every evaluation dataset. Fit model parameters strictly on bundle['train']. Never modify eval.py or data.py.",
+  "eval_timeout": 120,
+  "metric_atol": 1e-9,
+  "metric_rtol": 1e-6,
+  "metric_description": "Primary metric mse = 1.0 - 0.5 * (mean_zero_shot_srcc + mean_zero_shot_plcc) averaged across six unseen zero-shot distortion datasets."
+}

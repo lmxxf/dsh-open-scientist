@@ -1,12 +1,30 @@
 #!/usr/bin/env python3
 """Bounded DeepSeek-only role adapter. stdout is one valid JSON object."""
-import os,sys,json,subprocess,hashlib,time,re
+import os,sys,json,subprocess,hashlib,time,re,shutil
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 prompt=sys.argv[-1]
 editable='Role: Coding Agent.' in prompt or 'Role: Engineering refiner.' in prompt
-env=dict(os.environ,DSH_HOME=str(ROOT/'.dsh'),OST_CAN_EDIT='1' if editable else '0',DSH_TELEMETRY_MODE='DISABLED')
-base=[str(ROOT/'.runtime/node_modules/.bin/dsh'),'--profile',os.environ.get('OST_WORKER_PROFILE','ost-worker'),'--json','--permission-mode','workspace-write','--approval-policy','never']
+dsh_bin=os.environ.get('OST_DSH_BIN') or (str(local_dsh) if local_dsh.exists() else (shutil.which('dsh') or 'dsh'))
+worker_profile=os.environ.get('OST_WORKER_PROFILE','ost-worker')
+dsh_home=os.environ.get('OST_WORKER_HOME')
+if not dsh_home:
+ existing=Path(os.environ.get('DSH_HOME') or (ROOT/'.dsh'))
+ if (existing/'profiles'/worker_profile/'cordis.patch.yml').exists():
+  dsh_home=str(existing)
+ else:
+  wh=ROOT/'.runtime/worker-home';prof=wh/'profiles'/worker_profile
+  if not (prof/'node_modules/dsh-open-scientist').exists():
+   prof.mkdir(parents=True,exist_ok=True)
+   (prof/'package.json').write_text(json.dumps({'name':'dsh-profile-'+worker_profile,'private':True,'dsh':{'profile':{'bundles':['@deepseek-ai/dsh-base','@deepseek-ai/dsh-headless']}}},indent=2))
+   (prof/'cordis.yml').write_text('[]\n')
+   (prof/'pnpm-workspace.yaml').write_text('packages:\n  - .\nnodeLinker: hoisted\nautoInstallPeers: false\n')
+   init_env=dict(os.environ,DSH_HOME=str(wh),DSH_TELEMETRY_MODE='DISABLED')
+   subprocess.run([dsh_bin,'plugin','--profile',worker_profile,'add','file:'+str(ROOT)],check=True,env=init_env,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
+   (prof/'cordis.patch.yml').write_text((ROOT/'templates/ost-worker.yml').read_text())
+  dsh_home=str(wh)
+env=dict(os.environ,DSH_HOME=dsh_home,OST_CAN_EDIT='1' if editable else '0',DSH_TELEMETRY_MODE='DISABLED')
+base=[dsh_bin,'--profile',worker_profile,'--json','--permission-mode','workspace-write','--approval-policy','never']
 audit=Path(os.environ['OST_AUDIT_ROOT']);audit.mkdir(parents=True,exist_ok=True)
 (audit/'workspace.json').write_text(json.dumps({'path':str(Path.cwd())}))
 def manifest():

@@ -25,8 +25,10 @@
     "src",
     "templates",
     "scripts",
+    "vendor",
     "cordis.patch.yml",
     "README.md",
+    "README_en.md",
     "DEV_REPORT.md",
     "docs",
     "tests"

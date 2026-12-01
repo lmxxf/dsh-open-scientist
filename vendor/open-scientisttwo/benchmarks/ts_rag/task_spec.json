@@ -1,0 +1,21 @@
+{
+  "title": "Retrieval-augmented multi-horizon time-series forecasting",
+  "primary_metric": "mse",
+  "higher_is_better": false,
+  "arxiv_query": "id:2503.07649",
+  "seed_dois": [
+    "10.48550/arXiv.2503.07649",
+    "10.48550/arXiv.2502.15900",
+    "10.48550/arXiv.2310.06625",
+    "10.48550/arXiv.2211.14730",
+    "10.48550/arXiv.2210.02186",
+    "10.48550/arXiv.2207.10517",
+    "10.48550/arXiv.2205.13504",
+    "10.48550/arXiv.2103.14200"
+  ],
+  "coding_guidance": "Edit only model.py; preserve forecast(case, config) taking case {'channel': str, 'query': (lookback,), 'bank_keys': (N, lookback), 'bank_vals': (N, horizon), 'lookback': int, 'horizon': int} and returning a finite 1D numpy array of shape (horizon,). Never modify eval.py or data.py.",
+  "eval_timeout": 120,
+  "metric_atol": 1e-9,
+  "metric_rtol": 1e-6,
+  "metric_description": "Primary metric mse equals mean squared forecasting error across multi-horizon evaluation time series."
+}

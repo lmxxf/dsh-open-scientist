@@ -1,0 +1,20 @@
+{
+  "title": "High-dimensional quality-diversity black-box optimization",
+  "primary_metric": "mse",
+  "higher_is_better": false,
+  "arxiv_query": "id:2601.01082",
+  "seed_dois": [
+    "10.48550/arXiv.2601.01082",
+    "10.48550/arXiv.2305.01264",
+    "10.48550/arXiv.2210.02622",
+    "10.48550/arXiv.2205.10752",
+    "10.48550/arXiv.2009.08438",
+    "10.48550/arXiv.1912.02400",
+    "10.48550/arXiv.1610.05729"
+  ],
+  "coding_guidance": "Edit only model.py; preserve optimize_qd(task, config) taking task {'task_id': int, 'dim': int, 'grid_size': int, 'budget_generations': int, 'batch_size': int, 'seed': int, 'lower_bound': float, 'upper_bound': float, 'evaluate_fn': callable} and returning {'archive_q': (grid_size, grid_size) float array (-inf for empty cells), 'archive_x': (grid_size, grid_size, dim) float array} within task['budget_generations'] * task['batch_size'] candidate evaluations via task['evaluate_fn'](X) and public_api.archive_cell_indices(descriptors, grid_size). Never modify eval.py, data.py, or public_api.py.",
+  "eval_timeout": 120,
+  "metric_atol": 1e-9,
+  "metric_rtol": 1e-6,
+  "metric_description": "Primary metric mse = 1.0 - normalized_qd_score averaged across black-box quality-diversity optimization tasks."
+}

@@ -1,0 +1,19 @@
+{
+  "title": "Hard-constrained neural network projection layers",
+  "primary_metric": "mse",
+  "higher_is_better": false,
+  "arxiv_query": "id:2508.10480",
+  "seed_dois": [
+    "10.48550/arXiv.2508.10480",
+    "10.48550/arXiv.2104.12225",
+    "10.48550/arXiv.1910.12430",
+    "10.48550/arXiv.1810.13400",
+    "10.48550/arXiv.1711.08013",
+    "10.48550/arXiv.1703.00443"
+  ],
+  "coding_guidance": "Edit only model.py; preserve solve(problem, config) taking problem dict {'Q': (d, d), 'q': (d,), 'M': (m, d), 'b': (m,), 'lower': (d,), 'upper': (d,), 'alpha': float, 'domain': str} and returning a finite 1D numpy array y of shape (d,). Never modify eval.py or data.py.",
+  "eval_timeout": 120,
+  "metric_atol": 0.0,
+  "metric_rtol": 0.5,
+  "metric_description": "Primary metric mse = rs_mean + 50.0 * cv_max + 0.05 * solve_time_ms (plus 1000.0 * cv_max when cv_max > 1e-2), combining mean relative objective suboptimality, maximum constraint violation, and mean per-instance solve latency in milliseconds."
+}

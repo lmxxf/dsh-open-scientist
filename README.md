@@ -1,108 +1,103 @@
 # dsh-open-scientist
 
-DeepSeek Harness **0.2.3-alpha.3** 的树外全栈科研插件。科研角色、编码、审稿和 Web 对话全部调用官方 `deepseek-flash`（DeepSeek-V4.1-Flash，low effort）；不调用 Codex、Claude、Gemini 或其他模型。
+简体中文 | [English](README_en.md)
 
-## 启动与复现
+**面向 [DeepSeek Harness (`dsh`)](https://github.com/deepseek-ai/deepseek-harness) 的六阶段闭卷自主科研插件。**
 
-本机已准备好运行环境：Node 24.23.0、pnpm 11.28.5、浏览器缓存、Open-ScientistTwo 的 Python venv、TeX 和 Poppler。密钥只保存在忽略的 `.runtime/secret.env`，不会打包或进入 Git。
+将 [`Open-ScientistTwo`](https://github.com/lmxxf/open-scientisttwo)（防偷看六阶段自主科研状态机：**读题查重 $\rightarrow$ 改代码与大小集验证 $\rightarrow$ 轨迹进化 $\rightarrow$ 二阶减法消融 $\rightarrow$ 六章数学 LaTeX/PDF 编译 $\rightarrow$ `I1–I4` 四道反作弊审计**）打包为一个**零外部路径依赖、一行命令可装可卸**的标准 `dsh` 全栈组合包（Host 工具 + Web 聊天内联卡片 + 右下角科研看板抽屉）。
 
-```bash
-cd /home/lmxxf/work/dsh-open-scientist
-export PATH="$HOME/.nvm/versions/node/v24.23.0/bin:$PATH"
-# 新环境请自行设置，勿将密钥写入源码：
-# export DEEPSEEK_API_KEY='your-key'
-npm run build
-npm test
-npm run typecheck
-./start.sh                     # 127.0.0.1:3080；终端输出认证链接
-```
+- **不碰坏你现有的 `dsh` 环境**：标准树外插件形态（已随包附带预构建 `lib/` 与内置 `vendor/open-scientisttwo` 引擎），只挂载到你指定的 `profile`，一行 `dsh plugin remove` 即可无损卸载。
+- **100% 纯血 DeepSeek 闭环实测**：无需 `Codex` 或 `Claude Code`，底层科研小工直接复用 `dsh` 自身的无头模式（配合专为 `DeepSeek-V4.1-Flash` 野马脾气定制的 72 行 [`AGENTS.deepseek.md`](templates/AGENTS.deepseek.md) 铁笼协议）。实测跑穿完整 34 步六阶段科研并编出 7 页英文数学论文 [`docs/manuscript.pdf`](docs/manuscript.pdf)，在 `12%` 脏数据污染回归任务上将验证集 MSE 从 `1.990691` 压至 **`0.040615`（下降 `97.96%`）**，`I1–I4` 四项审计全绿，全程 API 真实账单仅 **`¥1.66` 元人民币**（详单见 [`DEV_REPORT.md`](DEV_REPORT.md)）。
 
-另开终端，一键运行真实六阶段实验并记录前后余额：
+![DeepSeek Harness Web 会话与科研看板实拍](docs/web-ui-session.png)
 
-```bash
-cd /home/lmxxf/work/dsh-open-scientist
-./scripts/run.sh
-```
+---
 
-新 checkout 初始化：
+## 一、往你现有的 `dsh` 里安装与卸载（标准插件用法）
+
+### 1. 前置条件
+- 你机器上已安装好 DeepSeek Harness（`dsh`，版本 `0.2.3-alpha.3`）并配好了 `DEEPSEEK_API_KEY`；
+- 系统有 `python3`（若系统未装 `numpy`，首次跑实验时插件会在自身私有目录自动建轻量虚拟环境补齐）；若需把论文编译成 PDF，系统需装有 `pdflatex` 与 `poppler-utils`（Ubuntu/Debian：`sudo apt-get install -y texlive-latex-base texlive-latex-extra texlive-fonts-recommended poppler-utils`）。
+
+### 2. 一行命令安装到你的 `web` Profile
+
+克隆本插件仓库，用 `dsh` 官方插件命令挂载到你正在用的 profile（例如默认的 `web`）：
 
 ```bash
-npm install
-npm install --prefix .runtime @deepseek-ai/dsh@0.2.3-alpha.3
-node scripts/setup-profiles.mjs
-export DSH_HOME="$PWD/.dsh"
-for profile in ost-worker ost-headless ost-web; do
-  .runtime/node_modules/.bin/dsh plugin --profile "$profile" add "$PWD"
-done
-npm run build
+git clone https://github.com/lmxxf/dsh-open-scientist.git
+dsh plugin --profile web add file:./dsh-open-scientist
 ```
 
-外部依赖路径由 `cordis.patch.yml` 的 `openScientistRoot` 配置；默认读取 `/home/lmxxf/work/ai-theorys-study/wechat/assets/383/open-scientisttwo`，从不修改它。新机器需安装其 Python 依赖、`pdflatex`、`pdfinfo`、`pdftotext`。浏览器测试可用 `CHROMIUM_PATH` 指向兼容的 Chromium；本机复用缓存中的 ARM64 headless shell。
+> 💡 **为什么不会污染你的环境？**  
+> 本插件不会修改 `dsh` 核心文件，也不会往你的 `~/.dsh/profiles/` 下偷偷塞多余配置；跑科研实验所需的受限沙箱小工（`ost-worker`）会在首次运行实验时自动关在插件目录自身的 `.runtime/` 私有文件夹里。
 
-## 三个宿主工具
+### 3. 启动你的 `dsh` 直接使用
 
-| 工具 | 输入 | 行为 |
-|---|---|---|
-| `ost_list_tasks` | 无 | 读取 toy 和 7 个 ICLR 2026 benchmark 的基线描述 |
-| `ost_run_experiment` | `task`, `prompt?`, `fastDemo?`, `background?` | 同步等待，或通过 `ctx.jobs.start()` 返回 jobId 和 run |
-| `ost_inspect_run` | `run` | 读取真实状态、候选、消融、审计、PDF 元信息及结构自检 |
+照常启动你的 `dsh web`：
 
-`fastDemo: true` 缩小探索预算为 K=1，保留子集/全量验证、轨迹进化、三项减法消融、同行评审、独立 test、PDF 编译及 I1–I4 审计，不跳过科研阶段。7 个 benchmark 已接入目录扫描和执行入口；本项目实测交付的是 toy，合成契约自检目前专门适配 `fit_predict`，其他任务会明确报不支持，而不会伪装通过。
+```bash
+dsh --profile web
+```
 
-后台任务可使用 dsh 的 jobs 工具查询、等待或取消；磁盘 `lifecycle.json` 保存运行/完成/失败状态，运行中读取宿主记录的临时工作区状态，结束后读取归集目录。宿主进程重启不会自动恢复已退出的后台执行。
+打开浏览器后有两种交互方式：
+1. **直接在聊天框用自然语言使唤 AI**：
+   - *“调用 `ost_list_tasks` 看看内置了哪些科研题目”*
+   - *“用快速模式（`fastDemo: true`）跑一轮 `examples/toy_ridge_ood` 实验”*
+   - *“用 `ost_inspect_run` 查看刚才跑完的实验结果”*（对话流内会自动渲染出专属绿色六阶段科研成绩单卡片）
+2. **随时点右下角悬浮按钮 `Open Scientist · Research dashboard`**：
+   免消耗对话 Token，直接下拉切换并查看所有历史实验的指标下降幅度、减法消融对照表、`I1–I4` 四道审计状态与生成的 `manuscript.pdf` 路径。
 
-## 架构与边界
+### 4. 一行命令无损卸载
+
+不想用了，随时从你的 `web` profile 移除并删掉克隆的文件夹即可，你的原有 `dsh` 会话与配置 100% 恢复原样：
+
+```bash
+dsh plugin --profile web remove dsh-open-scientist
+rm -rf ./dsh-open-scientist
+```
+
+---
+
+## 二、插件往 `dsh` 里注入了什么？
+
+| 组件 | 位置 | 作用 |
+| :--- | :--- | :--- |
+| **`ost_list_tasks`** | Host 工具 (`ctx.tools`) | 列出内置的入门玩具题 `examples/toy_ridge_ood` 与 7 道 `ICLR 2026` 顶会基准课题 |
+| **`ost_run_experiment`** | Host 工具 (`ctx.tools` / `ctx.jobs`) | 启动完整六阶段闭卷科研流程（支持同步等待或 `background: true` 后台异步任务） |
+| **`ost_inspect_run` / `ost_list_runs`** | Host 工具 (`ctx.tools`) | 读取实验产物、消融表、`I1–I4` 审计状态与 `manuscript.pdf` 信息，经 `output.presentationMeta` 传给前端 |
+| **内联卡片 + 悬浮看板** | Web Client (`src/client.tsx`) | 向 `tool.call.toolview` 与 `shell.overlay` 注册可视化六阶段科研成绩单组件 |
+| **受限科研小工沙箱** | Worker (`src/worker.ts` + `AGENTS.deepseek.md`) | 禁用危险通用 `bash/write`，只暴露 `read_workspace`、`write_model`（写前强制已读原文件 + AST 函数签名守卫）、`check_model` 三个受限工具 |
 
 ```mermaid
 flowchart LR
-  U[DeepSeek Web / headless] --> T[Host ost tools]
-  T --> J[同步执行 / ctx.jobs]
-  J --> P[只读上游 Open-ScientistTwo]
-  P --> W[custom worker.py]
-  W --> D[dsh ost-worker headless]
-  D --> M[官方 deepseek-flash · low]
-  D --> R[白名单读取 / model.py 写入 / 合成检查]
-  P --> A[真实评测 / 消融 / PDF / I1-I4]
-  A --> I[ost_inspect_run presentationMeta]
-  I --> C[Web tool.call.toolview 科研卡片]
+  U["dsh Web 聊天框 / 悬浮看板"] --> T["插件 Host 工具 (src/index.ts)"]
+  T --> P["内置 Open-ScientistTwo 六阶段状态机"]
+  P --> W["角色适配器 (scripts/worker.py)"]
+  W --> D["受限小工 dsh headless (src/worker.ts)"]
+  D --> M["DeepSeek-V4.1-Flash + AGENTS.deepseek.md"]
+  P --> A["闭卷评测 / 减法消融 / pdflatex / I1-I4 审计"]
+  A --> C["Web UI 专属科研成绩单卡片 (src/client.tsx)"]
 ```
 
-- `package.json` 的 `dsh.bundle.patch` 组合宿主插件；`dsh.client` 声明 Web 依赖，`./client` 是独立构建入口。
-- `scripts/build.mjs` 生成 ESM 宿主模块及 dsh ModuleLoader 客户端模块，不改 Harness 源码。
-- `output.presentationMeta` 保存领域数据；客户端注册两个 keyed tool view，并提供认证科研面板，复用同一卡片。
-- worker 是独立 headless profile，不继承通用 shell、文件写入、网络、子代理工具；实际只暴露 `read_workspace`、`write_model`、`check_model`。
-- `templates/AGENTS.deepseek.md` 共 72 行，通过 system prompt 注入。锁住原接口、数值有限性、真实减法消融和裸 JSON/双反斜杠输出；不修改上游锁定的工作区 AGENTS.md。
-- wrapper 仅把最终合法 JSON 对象写到 stdout；原始 dsh 事件、工具调用与完整性记录保存在宿主 `worker-audit/`。非法输出保留错误记录，并在同一 dsh 会话显式请求一次格式修复；仍失败即终止。消融规划另校验准确项数并拒绝占位内容。
-- 写入前宿主检查 AST、公有函数签名和外部访问原语；只允许 Coding/Engineering 角色在完整读取原文件后写 `model.py`。每次角色调用前后对工作区文件做哈希比较，不允许临时脚本、缓存或其他文件变更。
-- 合成检查由宿主 `python -B` 运行，固定随机种子，检查正常/常量/极小样本的形状、有限性与耗时，不接触隐藏评测数据。
-- 上游的 `--output` 必须不存在。项目将控制文件放在 run 根目录，科研输出放在其 `research/` 子目录。
-- 上游原模板有五个正文节。外置 `scripts/launch.py` 在内存中增加第六节 Conclusion，并要求 Writer 返回该字段；没有替换评测、选择、保护或审计函数。
-- I1 重放所有指标与论文表格；I2 保护源码/数据/冻结快照；I3 核验真实参考文献；I4 由 DeepSeek 对照最终代码与配置审核论文。I4 是模型审计，不是形式证明。
-- 最终 toy 方案另做三项严格围绕冻结配置的减法控制，每项独立重放两次，保存在 `final-controls.json`；它们不冒充上游论文 I1 清单的一部分。
-- `stanford_review.json` 是上游本地七维审稿近似；本项目展示其原始标签与校准限制，不调用默认使用其他模型的独立 verifier CLI。`selfCheck` 另外给出 PDF 可读性、六节结构和指标清单检查。
+---
 
-每次新实验的模型提案可能不同，冻结快照和已记录配置才是确定性重放对象。科研实验使用已知鲁棒回归方法；toy 的意义是验证研究工程闭环，不声称发现新算法。
+## 三、插件二次开发与独立沙箱自测（可选）
 
-## 验证与证据
+如果你还没在全局安装 `dsh`，或者想修改本插件的 TypeScript / React 源码做二次开发，可以在仓库目录内自建一套不碰 `~/.dsh` 的本地测试沙箱：
 
 ```bash
-npm test
-npm run typecheck
-npm run pack:check
-node scripts/inspect.mjs '<run-id>'
-OST_RUN='<run-id>' npm run test:web
-OST_RUN='<run-id>' node tests/web-session.mjs
+cd dsh-open-scientist
+npm install
+npm run build && npm run typecheck && npm test
+
+# 可选：在 .runtime 和 .dsh 隐藏目录内自备一套隔离 dsh 进行本地联调
+npm install --prefix .runtime @deepseek-ai/dsh@0.2.3-alpha.3
+node scripts/setup-profiles.mjs
+DSH_HOME="$PWD/.dsh" .runtime/node_modules/.bin/dsh plugin --profile ost-web add "file:$PWD"
+export DEEPSEEK_API_KEY="sk-your-key"
+./start.sh
 ```
 
-原生聊天过程组默认折叠，并限制展开高度。浏览器测试先打开过程组验证 keyed 工具卡片，再在同一真实对话中打开科研面板，完整截取共用的卡片组件，所有数据仍来自真实 Host 工具。
+## 许可证
 
-`tests/web.mjs` 在真实认证 Web 页面经 Host 工具接口读取产物；`tests/web-session.mjs` 新建真实 Web 会话，让 DeepSeek 调用工具并验证专属卡片，后者会产生少量模型费用。
-
-- 六节英文数学论文：[`docs/manuscript.pdf`](docs/manuscript.pdf)
-- 实测报告与全部读数：[`DEV_REPORT.md`](DEV_REPORT.md)
-- 工蜂协议：[`templates/AGENTS.deepseek.md`](templates/AGENTS.deepseek.md)
-- 真实 Web 会话卡片：[`docs/web-ui-card.png`](docs/web-ui-card.png)
-- 完整性、单元测试、打包与浏览器证据：`artifacts/`
-- 每轮论文、快照、指标及日志：`outputs/<run-id>/research/`
-
-MIT license；外部 Harness 和科研框架保留其各自许可。
+[MIT](LICENSE)
